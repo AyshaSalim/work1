@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Walk With Me Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Lexend', sans-serif;
+      background-color: #fef6eb;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: flex-end;
+      padding: 20px 30px;
+      font-size: 1rem;
+    }
+
+    .nav a {
+      margin-left: 20px;
+      color: black;
+      text-decoration: none;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 30px;
+    }
+
+    .brand {
+      font-size: 2rem;
+      font-weight: 600;
+      margin: 5px 0;
+    }
+
+    .tagline {
+      font-size: 1rem;
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    .login-box {
+      background-color: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      width: 320px;
+    }
+
+    .login-box h2 {
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 15px;
+      background-color: #0e1e2c;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .support-group {
+      margin-top: 15px;
+      font-size: 0.95rem;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="nav">
+    <a href="#">Home</a>
+    <a href="#">About</a>
+  </div>
+
+  <div class="container">
+    <div class="logo" style="background: none; padding: 0;">
+      <svg xmlns="http://www.w3.org/2000/svg" height="80" viewBox="0 0 24 24" width="80" fill="#1E88E5">
+        <path d="M12 2a2 2 0 110 4 2 2 0 010-4zm3 6h-1.09c-.33 0-.65.14-.87.39l-1.6 1.77L10 9.1V7H8v3.38l2.25 2.02-2.09 7.2 1.94.56 1.53-5.28 1.23 1.5V22h2v-6.5l-1.34-1.63.88-3.09 1.12 1.42v1.2h2v-2.5l-3-3.6z"/>
+      </svg>
+    </div>
+    <div class="brand">Walk With Me</div>
+    <div class="tagline">Let's Walk Together</div>
+
+    <div class="login-box">
+      <h2>Log in</h2>
+      <form action="/home" method="POST">
+        <input type="text" name="parent_name" placeholder="Parent/Guardian Name" required>
+        <input type="text" name="child_name" placeholder="Child Name" required>
+
+        <label for="support_type">Select Support Type</label>
+        <select name="support_type" id="support_type" required onchange="handleSupportChange()">
+          <option value="" disabled selected>Choose...</option>
+          <option value="visual">Visual Impairment</option>
+          <option value="autistic">Accessibility support</option>
+          <option value="other">Other</option>
+        </select>
+
+        <div id="visual-subtypes" style="display: none;">
+          <label for="visual_subtype">Subtype:</label>
+          <select name="visual_subtype" id="visual_subtype">
+            <option value="blind">Blind / Low Vision</option>
+            <option value="color_blind">Color Blindness</option>
+          </select>
+        </div>
+
+        <button type="submit">Step Inside</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function handleSupportChange() {
+      const supportType = document.getElementById("support_type").value;
+      const visualSubtypes = document.getElementById("visual-subtypes");
+
+      if (supportType === "visual") {
+        visualSubtypes.style.display = "block";
+      } else {
+        visualSubtypes.style.display = "none";
+      }
+    }
+  </script>
+
+</body>
+</html>

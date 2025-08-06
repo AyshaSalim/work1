@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MindMeld – Visual Speech Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f0f0f0;
+      padding: 2rem;
+    }
+
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .item {
+      width: 100px;
+      height: 100px;
+      background: white;
+      border: 2px solid #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      cursor: pointer;
+      position: relative;
+      transition: 0.3s;
+    }
+
+    .item:hover {
+      background: #d0f0ff;
+      transform: scale(1.05);
+    }
+
+    .delete-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: red;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .item.edit .delete-btn {
+      display: block;
+    }
+
+    #sentence {
+      margin-top: 2rem;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    #controls {
+      margin-top: 2rem;
+    }
+
+    input {
+      margin: 0.5rem;
+      padding: 0.5rem;
+    }
+
+    button {
+      padding: 0.6rem 1rem;
+      margin: 0.3rem;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <h1>🧠 MindMeld</h1>
+
+  <!-- 🔴 Emergency Button -->
+  <div style="margin: 1rem 0;">
+    <button id="emergencyBtn" onclick="toggleEmergency()" style="
+      background: red;
+      font-size: 1.5rem;
+      font-weight: bold;
+      padding: 1rem 2rem;
+      border-radius: 16px;
+      border: none;
+      color: white;
+      animation: pulse 1s infinite;
+    ">🚨 EMERGENCY</button>
+    <audio id="alarmSound" loop>
+      <source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" type="audio/ogg">
+      <source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" type="audio/mpeg">
+      Your browser does not support audio.
+    </audio>
+  </div>
+
+  <p>Select icons to speak a sentence:</p>
+  <div class="grid" id="iconGrid"></div>
+
+  <div id="sentence"></div>
+
+  <div id="controls">
+    <button onclick="toggleEditMode()">✏️ Toggle Edit Mode</button>
+    <div id="addForm" style="margin-top: 1rem;">
+      <input type="text" id="newLabel" placeholder="Label (e.g., toilet)">
+      <input type="text" id="newEmoji" placeholder="Emoji (e.g., 🚽)">
+      <input type="text" id="newSentence" placeholder="Sentence (optional)">
+      <button onclick="addIcon()">➕ Add Icon</button>
+    </div>
+  </div>
+
+  <script>
+    let icons = JSON.parse(localStorage.getItem("mindmeld_icons")) || [
+      { label: "I", img: "🧑" },
+      { label: "want", img: "🙏" },
+      { label: "eat", img: "🍽️", sentence: "I want to eat" },
+      { label: "drink", img: "🥤", sentence: "I want to drink" },
+      { label: "toilet", img: "🚽", sentence: "I want to go to the toilet" },
+      { label: "happy", img: "😊", sentence: "I am feeling happy" },
+      { label: "sad", img: "😢", sentence: "I am feeling sad" },
+      { label: "play", img: "🎮", sentence: "I want to play" },
+      { label: "sleep", img: "🛌", sentence: "I want to sleep" },
+      { label: "pain", img: "🤕", sentence: "I am in pain" },
+    ];
+
+    let editMode = false;
+
+    const grid = document.getElementById("iconGrid");
+    const sentenceBox = document.getElementById("sentence");
+
+    function renderIcons() {
+      grid.innerHTML = "";
+      icons.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "item";
+        if (editMode) div.classList.add("edit");
+
+        div.innerHTML = `
+          <button class="delete-btn" onclick="deleteIcon(${index})">❌</button>
+          <div style="font-size:2rem">${item.img}</div>
+          <div>${item.label}</div>
+        `;
+
+        div.onclick = () => {
+          if (editMode) return;
+          const sentence = item.sentence || item.label;
+          sentenceBox.textContent = sentence;
+          speak(sentence);
+        };
+
+        grid.appendChild(div);
+      });
+    }
+
+    function speak(text) {
+      if (!text) return;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 1;
+      speechSynthesis.cancel(); // Stop previous
+      speechSynthesis.speak(utterance);
+    }
+
+    function toggleEditMode() {
+      editMode = !editMode;
+      renderIcons();
+    }
+
+    function addIcon() {
+      const label = document.getElementById("newLabel").value.trim();
+      const img = document.getElementById("newEmoji").value.trim();
+      const sentence = document.getElementById("newSentence").value.trim();
+      if (label && img) {
+        icons.push({ label, img, sentence });
+        localStorage.setItem("mindmeld_icons", JSON.stringify(icons));
+        document.getElementById("newLabel").value = "";
+        document.getElementById("newEmoji").value = "";
+        document.getElementById("newSentence").value = "";
+        renderIcons();
+      }
+    }
+
+    function deleteIcon(index) {
+      icons.splice(index, 1);
+      localStorage.setItem("mindmeld_icons", JSON.stringify(icons));
+      renderIcons();
+    }
+
+    // 🚨 Emergency Sound Toggle
+    let isEmergencyOn = false;
+    function toggleEmergency() {
+      const btn = document.getElementById("emergencyBtn");
+      const alarm = document.getElementById("alarmSound");
+
+      if (!isEmergencyOn) {
+        alarm.volume = 1.0;
+        alarm.play();
+        btn.textContent = "🛑 STOP";
+        btn.style.background = "#444";
+        btn.style.animation = "none";
+      } else {
+        alarm.pause();
+        alarm.currentTime = 0;
+        btn.textContent = "🚨 EMERGENCY";
+        btn.style.background = "red";
+        btn.style.animation = "pulse 1s infinite";
+      }
+
+      isEmergencyOn = !isEmergencyOn;
+    }
+
+    renderIcons();
+  </script>
+</body>
+</html>

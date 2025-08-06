@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Start Walk With Me</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    body {
+      background-color: black;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 40px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+    }
+
+    button {
+      background-color: #0ff;
+      color: black;
+      font-size: 1.2rem;
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    #qr-reader {
+      display: none;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Hi {{ child_name }}, how would you like to start?</h1>
+
+  <button onclick="startQRScan()">📷 Scan QR Code</button><br>
+  <button onclick="window.location.href='/upload'">🎥 Upload Video (Navigation)</button>
+
+  <div id="qr-reader" style="width: 300px;"></div>
+
+  <script>
+    const childName = "{{ child_name }}";
+
+    function speak(text, callback = null) {
+      const msg = new SpeechSynthesisUtterance(text);
+      msg.lang = "en-US";
+      msg.onend = callback;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(msg);
+    }
+
+    function startQRScan() {
+      const qrDiv = document.getElementById("qr-reader");
+      qrDiv.style.display = "block";
+      speak(`Hi ${childName}, please show your QR code`);
+
+      const qrScanner = new Html5QrcodeScanner("qr-reader", {
+        fps: 10,
+        qrbox: 250
+      });
+
+      qrScanner.render((decodedText) => {
+        speak("QR code scanned successfully. Redirecting...");
+        qrScanner.clear();
+        window.location.href = `/navigate/${decodedText}`;
+      }, (error) => {
+        console.warn("QR error:", error);
+      });
+    }
+  </script>
+</body>
+</html>
